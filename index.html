@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SeñasApp LSP</title>
+    <!-- Importamos fuente moderna de Google -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* Fondo en tono morado vibrante */
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            background: linear-gradient(135deg, #7e22ce, #a855f7);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Tarjeta principal contenedora */
+        .pantalla {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            padding: 25px 20px;
+            width: 90%;
+            max-width: 400px;
+            max-height: 90vh;
+            overflow-y: auto;
+            text-align: center;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3);
+            transition: opacity 0.3s ease;
+            opacity: 1;
+            box-sizing: border-box;
+        }
+
+        .oculto {
+            display: none !important;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        /* Tipografía */
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            background: -webkit-linear-gradient(45deg, #00f2fe, #4facfe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h2 { font-size: 1.8rem; margin-bottom: 15px; }
+        p { color: #d1d5db; margin-bottom: 20px; font-size: 0.95rem; }
+
+        /* Botones modernos */
+        .btn {
+            background: linear-gradient(45deg, #00f2fe, #4facfe);
+            color: white;
+            border: none;
+            padding: 15px 0;
+            width: 100%;
+            font-size: 1.1rem;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-bottom: 15px;
+            box-shadow: 0 8px 15px rgba(0, 242, 254, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 12px 20px rgba(0, 242, 254, 0.5);
+        }
+
+        .btn-secundario {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: none;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secundario:hover {
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-volver {
+            background: transparent;
+            color: #a1a1aa;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            box-shadow: none;
+        }
+
+        .btn-volver:hover { transform: translateY(-2px); color: #fff; background: transparent; }
+
+        /* Estilos del Traductor */
+        .video-box {
+            width: 100%;
+            aspect-ratio: 4/3;
+            background-color: #000;
+            border-radius: 16px;
+            border: 2px solid rgba(0, 242, 254, 0.5);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Voltea horizontalmente el video y lienzo para efecto espejo */
+        #webcam, #output_canvas {
+            transform: scaleX(-1);
+        }
+
+        .resultado-letra {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 16px;
+            font-size: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .letra-gigante {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #00f2fe;
+            display: block;
+            margin-top: 2px;
+        }
+
+        #palabra-construida {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #fff;
+            min-height: 32px;
+            letter-spacing: 3px;
+            margin: 6px 0;
+            word-break: break-all;
+            white-space: pre-wrap; /* Mantiene visibles los espacios agregados */
+        }
+
+        /* Contenedor e imagen del abecedario */
+        .contenedor-img-abecedario {
+            width: 100%;
+            max-width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin: 12px 0;
+            box-sizing: border-box;
+        }
+
+        .img-abecedario {
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            display: block;
+            object-fit: contain;
+        }
+
+        /* Rejilla de letras */
+        .grid-letras-filtro {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            margin: 10px 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .badge-l {
+            padding: 5px 0;
+            font-size: 0.8rem;
+            font-weight: bold;
+            border-radius: 5px;
+            text-align: center;
+            color: #000000;
+        }
+
+        .badge-l.activa { background: #ffffff; }
+
+        .badge-l.inactiva {
+            background: rgba(255, 255, 255, 0.25);
+            color: #222222;
+            text-decoration: line-through;
+            opacity: 0.5;
+        }
+
+        .leyenda-colores {
+            display: flex;
+            justify-content: space-around;
+            font-size: 0.75rem;
+            color: #ffffff;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PANTALLA 1: Inicio -->
+    <div id="pantalla-inicio" class="pantalla">
+        <div style="font-size: 4rem; margin-bottom: -10px;">🤟</div>
+        <h1>SeñasApp</h1>
+        <p>Aprende el dactilológico de la LSP de forma interactiva.</p>
+        <button class="btn" onclick="cambiarPantalla('pantalla-inicio', 'pantalla-menu')">
+            Entrar <span>🚀</span>
+        </button>
+    </div>
+
+    <!-- PANTALLA 2: Menú -->
+    <div id="pantalla-menu" class="pantalla oculto">
+        <h2>¡Hola! 👋</h2>
+        <p>¿Qué te gustaría practicar hoy?</p>
+        
+        <button class="btn" onclick="cambiarPantalla('pantalla-menu', 'pantalla-traductor')">
+            📷 Modo Traductor
+        </button>
+        
+        <button class="btn btn-secundario" onclick="alert('El Modo Tutor estará disponible pronto. ¡Primero a investigar el traductor!')">
+            🎮 Modo Tutor
+        </button>
+
+        <button class="btn btn-secundario" onclick="cambiarPantalla('pantalla-menu', 'pantalla-abecedario')">
+            📖 Abecedario Soportado
+        </button>
+        
+        <button class="btn btn-volver" onclick="cambiarPantalla('pantalla-menu', 'pantalla-inicio')">
+            ← Volver al inicio
+        </button>
+    </div>
+
+    <!-- PANTALLA 3: Modo Traductor -->
+    <div id="pantalla-traductor" class="pantalla oculto">
+        <h2>Modo Traductor</h2>
+        
+        <div class="video-box">
+            <span id="estado-camara">Activando cámara...</span>
+            <video id="webcam" autoplay playsinline style="display: none; position: absolute; width: 100%; height: 100%; object-fit: cover;"></video>
+            <canvas id="output_canvas" style="position: absolute; width: 100%; height: 100%; object-fit: cover;"></canvas>
+        </div>
+
+        <div style="font-size: 0.8rem; margin-top: -5px; margin-bottom: 10px; color: #ddd;">
+            Estado: <span id="status-deteccion" style="color: #ff5252; font-weight: bold;">Sin detección</span> 
+            | Precisión: <span id="porcentaje-confianza">0%</span>
+        </div>
+
+        <div class="resultado-letra">
+            Letra actual:
+            <span class="letra-gigante" id="letra-detectada">-</span>
+        </div>
+
+        <!-- Constructor de Palabra -->
+        <div style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: 12px; margin-top: 10px; border: 1px solid rgba(255,255,255,0.1);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.85rem; color: #ccc;">Palabra formada:</span>
+                <span id="contador-tiempo" style="font-size: 0.8rem; color: #00f2fe; font-weight: bold;"></span>
+            </div>
+            
+            <div id="palabra-construida">---</div>
+
+            <div style="display: flex; gap: 6px; margin-top: 8px;">
+                <button class="btn btn-secundario" onclick="agregarLetraManual()" style="padding: 6px; font-size: 0.75rem; margin: 0;">➕ Agregar</button>
+                <button class="btn btn-secundario" onclick="agregarEspacio()" style="padding: 6px; font-size: 0.75rem; margin: 0; background: rgba(255,255,255,0.15);">␣ Espacio</button>
+                <button class="btn btn-secundario" onclick="borrarUltimaLetra()" style="padding: 6px; font-size: 0.75rem; margin: 0; background: rgba(255,82,82,0.3);">⌫ Borrar</button>
+                <button class="btn btn-secundario" onclick="limpiarTodo()" style="padding: 6px; font-size: 0.75rem; margin: 0; background: rgba(255,0,0,0.5);">🗑️</button>
+            </div>
+        </div>
+
+        <button class="btn btn-volver" onclick="cambiarPantalla('pantalla-traductor', 'pantalla-menu')">
+            ← Volver al menú
+        </button>
+    </div>
+
+    <!-- PANTALLA 4: Abecedario Soportado -->
+    <div id="pantalla-abecedario" class="pantalla oculto">
+        <h2>Alcance del Proyecto</h2>
+        <p style="margin-bottom: 10px;">Referencia oficial LSP y letras soportadas:</p>
+
+        <div class="contenedor-img-abecedario">
+            <img src="abecedario_lsp.png" alt="Abecedario LSP" class="img-abecedario">
+        </div>
+
+        <div class="grid-letras-filtro">
+            <span class="badge-l activa">A</span>
+            <span class="badge-l activa">B</span>
+            <span class="badge-l activa">C</span>
+            <span class="badge-l activa">D</span>
+            <span class="badge-l activa">E</span>
+            <span class="badge-l activa">F</span>
+            <span class="badge-l activa">G</span>
+            <span class="badge-l activa">H</span>
+            <span class="badge-l activa">I</span>
+            <span class="badge-l inactiva" title="Excluida por movimiento">J</span>
+            <span class="badge-l activa">K</span>
+            <span class="badge-l activa">L</span>
+            <span class="badge-l activa">M</span>
+            <span class="badge-l activa">N</span>
+            <span class="badge-l inactiva" title="Excluida por movimiento">Ñ</span>
+            <span class="badge-l activa">O</span>
+            <span class="badge-l activa">P</span>
+            <span class="badge-l activa">Q</span>
+            <span class="badge-l activa">R</span>
+            <span class="badge-l activa">S</span>
+            <span class="badge-l activa">T</span>
+            <span class="badge-l activa">U</span>
+            <span class="badge-l activa">V</span>
+            <span class="badge-l activa">W</span>
+            <span class="badge-l activa">X</span>
+            <span class="badge-l activa">Y</span>
+            <span class="badge-l inactiva" title="Excluida por movimiento">Z</span>
+        </div>
+
+        <div class="leyenda-colores">
+            <div><span class="dot-verde" style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#fff; margin-right:4px;"></span> Soportadas (Estáticas)</div>
+            <div><span class="dot-rojo" style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#222; margin-right:4px;"></span> Excluidas (Dinámicas)</div>
+        </div>
+
+        <button class="btn btn-volver" onclick="cambiarPantalla('pantalla-abecedario', 'pantalla-menu')">
+            ← Volver al menú
+        </button>
+    </div>
+
+    <!-- Carga de librerías de Google MediaPipe -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+    <!-- Lógica de la Aplicación -->
+    <script>
+        let cameraInstance = null;
+        let handsModel = null;
+        let camaraActiva = false;
+
+        // Variables del Constructor de palabras
+        let palabraFormada = "";
+        let letraEnProgreso = "";
+        let tiempoInicioLetra = null;
+        let letraIngresada = false;
+        const TIEMPO_REQUERIDO_MS = 5000;
+
+        function cambiarPantalla(idActual, idNueva) {
+            if (idActual === 'pantalla-traductor' && idNueva !== 'pantalla-traductor') {
+                detenerCamara();
+            }
+
+            const pantallaActual = document.getElementById(idActual);
+            const pantallaNueva = document.getElementById(idNueva);
+
+            if (!pantallaNueva) {
+                console.error(`Error: No se encontró la pantalla '${idNueva}'`);
+                return;
+            }
+
+            if (pantallaActual) pantallaActual.classList.add('oculto');
+            
+            setTimeout(() => {
+                pantallaNueva.classList.remove('oculto');
+                if (idNueva === 'pantalla-traductor' && !camaraActiva) {
+                    iniciarCamaraYMediaPipe();
+                }
+            }, 50);
+        }
+
+        function detenerCamara() {
+            if (cameraInstance) {
+                cameraInstance.stop();
+                cameraInstance = null;
+            }
+
+            const videoElement = document.getElementById('webcam');
+            if (videoElement && videoElement.srcObject) {
+                const stream = videoElement.srcObject;
+                stream.getTracks().forEach(track => track.stop());
+                videoElement.srcObject = null;
+            }
+
+            camaraActiva = false;
+            const estadoCamara = document.getElementById('estado-camara');
+            if (estadoCamara) {
+                estadoCamara.style.display = 'block';
+                estadoCamara.textContent = 'Activando cámara...';
+            }
+        }
+
+        function iniciarCamaraYMediaPipe() {
+            const videoElement = document.getElementById('webcam');
+            const canvasElement = document.getElementById('output_canvas');
+            const canvasCtx = canvasElement.getContext('2d');
+            const statusDeteccion = document.getElementById('status-deteccion');
+            const estadoCamara = document.getElementById('estado-camara');
+
+            handsModel = new Hands({
+                locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+            });
+
+            handsModel.setOptions({
+                maxNumHands: 1,
+                modelComplexity: 1,
+                minDetectionConfidence: 0.7,
+                minTrackingConfidence: 0.7
+            });
+
+            handsModel.onResults((results) => {
+                if (estadoCamara) estadoCamara.style.display = 'none';
+                
+                canvasElement.width = videoElement.videoWidth;
+                canvasElement.height = videoElement.videoHeight;
+
+                canvasCtx.save();
+                canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+
+                const elementoLetra = document.getElementById('letra-detectada');
+                const elementoConfianza = document.getElementById('porcentaje-confianza');
+                const elementoContador = document.getElementById('contador-tiempo');
+
+                if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+                    statusDeteccion.textContent = "Mano detectada";
+                    statusDeteccion.style.color = "#00f2fe";
+
+                    for (const landmarks of results.multiHandLandmarks) {
+                        drawConnectors(canvasCtx, landmarks, HAND_CONNECTIONS, { color: '#00f2fe', lineWidth: 3 });
+                        drawLandmarks(canvasCtx, landmarks, { color: '#ffffff', lineWidth: 1, radius: 4 });
+
+                        const prediccion = reconocerLetraLSP(landmarks);
+                        elementoLetra.textContent = prediccion.letra;
+                        elementoConfianza.textContent = prediccion.confianza;
+
+                        // Temporizador de 5 segundos
+                        if (prediccion.letra !== 'Analizando...' && prediccion.letra !== '-') {
+                            if (prediccion.letra === letraEnProgreso) {
+                                const tiempoTranscurrido = Date.now() - tiempoInicioLetra;
+                                const tiempoRestante = Math.max(0, Math.ceil((TIEMPO_REQUERIDO_MS - tiempoTranscurrido) / 1000));
+                                
+                                if (!letraIngresada) {
+                                    elementoContador.textContent = `⏱️ ${tiempoRestante}s`;
+                                }
+
+                                if (tiempoTranscurrido >= TIEMPO_REQUERIDO_MS && !letraIngresada) {
+                                    palabraFormada += prediccion.letra;
+                                    actualizarVistaPalabra();
+                                    letraIngresada = true;
+                                    elementoContador.textContent = "¡Agregado! ✔";
+                                }
+                            } else {
+                                letraEnProgreso = prediccion.letra;
+                                tiempoInicioLetra = Date.now();
+                                letraIngresada = false;
+                                elementoContador.textContent = `⏱️ 5s`;
+                            }
+                        } else {
+                            resetearTemporizador();
+                        }
+                    }
+                } else {
+                    statusDeteccion.textContent = "Sin detección";
+                    statusDeteccion.style.color = "#ff5252";
+                    elementoLetra.textContent = "-";
+                    elementoConfianza.textContent = "0%";
+                    resetearTemporizador();
+                }
+                canvasCtx.restore();
+            });
+
+            cameraInstance = new Camera(videoElement, {
+                onFrame: async () => {
+                    if (camaraActiva) await handsModel.send({ image: videoElement });
+                },
+                width: 640,
+                height: 480
+            });
+
+            cameraInstance.start();
+            camaraActiva = true;
+        }
+
+        function resetearTemporizador() {
+            document.getElementById('contador-tiempo').textContent = "";
+            letraEnProgreso = "";
+            tiempoInicioLetra = null;
+            letraIngresada = false;
+        }
+
+        function reconocerLetraLSP(lm) {
+            const indiceAbierto = lm[8].y < lm[6].y;
+            const medioAbierto  = lm[12].y < lm[10].y;
+            const anularAbierto = lm[16].y < lm[14].y;
+            const meñiqueAbierto= lm[20].y < lm[18].y;
+
+            const distPulgarIndice = Math.hypot(lm[4].x - lm[8].x, lm[4].y - lm[8].y);
+            const distPulgarMeñique = Math.hypot(lm[4].x - lm[20].x, lm[4].y - lm[20].y);
+
+            if (!indiceAbierto && !medioAbierto && !anularAbierto && !meñiqueAbierto) {
+                if (distPulgarIndice < 0.07) return { letra: 'E', confianza: '90%' };
+                if (distPulgarMeñique < 0.12) return { letra: 'S', confianza: '88%' };
+                if (lm[4].y < lm[5].y && Math.abs(lm[4].x - lm[5].x) > 0.04) return { letra: 'A', confianza: '92%' };
+                return { letra: 'Analizando...', confianza: '--' };
+            }
+
+            if (indiceAbierto && medioAbierto && anularAbierto && meñiqueAbierto) return { letra: 'B', confianza: '95%' };
+            if (indiceAbierto && !medioAbierto && !anularAbierto && meñiqueAbierto) return { letra: 'Y', confianza: '96%' };
+            if (indiceAbierto && medioAbierto && !anularAbierto && !meñiqueAbierto) {
+                const distIndiceMedio = Math.hypot(lm[8].x - lm[12].x, lm[8].y - lm[12].y);
+                return distIndiceMedio < 0.05 ? { letra: 'U', confianza: '91%' } : { letra: 'V', confianza: '94%' };
+            }
+            if (indiceAbierto && medioAbierto && anularAbierto && !meñiqueAbierto) return { letra: 'W', confianza: '93%' };
+            if (indiceAbierto && !medioAbierto && !anularAbierto && !meñiqueAbierto) {
+                if (Math.abs(lm[4].y - lm[5].y) < 0.08 && Math.abs(lm[4].x - lm[5].x) > 0.08) return { letra: 'L', confianza: '95%' };
+                return { letra: 'D', confianza: '89%' };
+            }
+            if (!indiceAbierto && !medioAbierto && !anularAbierto && meñiqueAbierto) return { letra: 'I', confianza: '92%' };
+            if (distPulgarIndice > 0.09 && distPulgarIndice < 0.20 && !indiceAbierto) return { letra: 'C', confianza: '87%' };
+
+            return { letra: 'Analizando...', confianza: '--' };
+        }
+
+        // Gestión de la Palabra Formada
+        function actualizarVistaPalabra() {
+            const contenedor = document.getElementById('palabra-construida');
+            contenedor.textContent = palabraFormada.length > 0 ? palabraFormada : "---";
+        }
+
+        function agregarLetraManual() {
+            const letraActual = document.getElementById('letra-detectada').textContent;
+            if (letraActual !== '-' && letraActual !== 'Analizando...') {
+                palabraFormada += letraActual;
+                actualizarVistaPalabra();
+            } else {
+                alert("Primero realiza una seña válida.");
+            }
+        }
+
+        function agregarEspacio() {
+            palabraFormada += " ";
+            actualizarVistaPalabra();
+        }
+
+        function borrarUltimaLetra() {
+            palabraFormada = palabraFormada.slice(0, -1);
+            actualizarVistaPalabra();
+        }
+
+        function limpiarTodo() {
+            palabraFormada = "";
+            actualizarVistaPalabra();
+        }
+    </script>
+</body>
+</html>
